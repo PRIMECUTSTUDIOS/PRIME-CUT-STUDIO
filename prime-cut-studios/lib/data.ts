@@ -1,6 +1,6 @@
 export const services = [
-  {slug:'photography',name:'Photography',kicker:'Portraits · Headshots · Brand',price:'From $135',description:'Headshots, portraits and personal branding with professional editing.'},
-  {slug:'event-coverage',name:'Event Coverage',kicker:'Photo · Video · Photo + video',price:'From $395',description:'Event photography, cinematic highlight films and combined coverage.'},
+  {slug:'photography',name:'Photography',kicker:'Mini sessions · Portraits · Family · Brand',price:'From $135',description:'Mini sessions, maternity, family, graduation, headshots and branding with professional editing.'},
+  {slug:'event-coverage',name:'Event Coverage',kicker:'Photo · Video · Photo + video',price:'From $175',description:'Event photography, cinematic highlight films and combined coverage.'},
   {slug:'sweet-16',name:'Quinceañera / Sweet 16',kicker:'Weddings · Milestones',price:'From $1,895',description:'Weddings, quinceañeras and Sweet 16 celebrations with dedicated photo and video crew.'},
   {slug:'business-content',name:'Business Content',kicker:'Commercials · Brand videos',price:'From $595',description:'Business promos, interviews and cinematic brand films for local companies.'},
   {slug:'music-video',name:'Music Videos',kicker:'Gun N Run · Signature · Cinematic',price:'From $500',description:'Fast one-camera music video shoots or complete creative productions.'},
