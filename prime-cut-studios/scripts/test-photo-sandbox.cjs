@@ -29,7 +29,9 @@ test('both migrations: exact deposits, duplicate booking protection, verified st
  await assert.rejects(()=>ev(a.id,'deposit','cs_test_fixture1',9999,'paid'));
  await ev(a.id,'deposit','cs_test_fixture1',10000,'processing');
  assert.equal((await row('select status from pc_photo_bookings where id=$1',[b.id])).status,'processing');
- await ev(a.id,'deposit','cs_test_fixture1',10000,'paid');await ev(a.id,'deposit','cs_test_fixture1',10000,'paid');
+ await db.query("select pc_photo_apply_stripe_event('evt_fixture1',$1,$2,'deposit','cs_test_fixture1',10000,'usd','paid')",[a.id,b.id]);await db.query("select pc_photo_apply_stripe_event('evt_fixture1',$1,$2,'deposit','cs_test_fixture1',10000,'usd','paid')",[a.id,b.id]);
+ assert.equal((await row("select count(*)::int as n from pc_photo_stripe_test_events where event_id='evt_fixture1'")).n,1);
+ await ev(a.id,'deposit','cs_test_fixture1',10000,'processing');
  assert.equal((await row('select status from pc_photo_bookings where id=$1',[b.id])).status,'deposit_paid');
  // A test session can cross midnight around execution; set the booking to today's Central date.
  await db.query("update pc_photo_bookings set starts_at=now() where id=$1",[b.id]);
