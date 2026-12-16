@@ -73,4 +73,27 @@ end $$;
 
 revoke all on function public.pc_photo_begin_installment(uuid,text),public.pc_photo_record_checkout(uuid,text,text),public.pc_photo_apply_payment_event(uuid,uuid,text,text,integer,text,text) from public,anon,authenticated;
 grant execute on function public.pc_photo_begin_installment(uuid,text),public.pc_photo_record_checkout(uuid,text,text),public.pc_photo_apply_payment_event(uuid,uuid,text,text,integer,text,text) to service_role;
+create table public.pc_photo_stripe_test_events (
+ event_id text primary key check (event_id like 'evt_%'),
+ attempt_id uuid not null references public.pc_photo_payment_attempts(id),
+ processed_at timestamptz not null default now()
+);
+alter table public.pc_photo_stripe_test_events enable row level security;
+revoke all on public.pc_photo_stripe_test_events from public,anon,authenticated;
+grant select,insert on public.pc_photo_stripe_test_events to service_role;
+
+create function public.pc_photo_apply_stripe_event(p_event text,p_attempt uuid,p_booking uuid,p_installment text,p_session text,p_amount integer,p_currency text,p_state text)
+returns boolean language plpgsql security invoker set search_path='' as $$
+declare recorded uuid;
+begin
+ insert into public.pc_photo_stripe_test_events(event_id,attempt_id) values(p_event,p_attempt)
+ on conflict(event_id) do nothing returning attempt_id into recorded;
+ if recorded is null then
+   if exists(select 1 from public.pc_photo_stripe_test_events where event_id=p_event and attempt_id<>p_attempt) then raise exception 'EVENT_MISMATCH';end if;
+   return true;
+ end if;
+ return public.pc_photo_apply_payment_event(p_attempt,p_booking,p_installment,p_session,p_amount,p_currency,p_state);
+end $$;
+revoke all on function public.pc_photo_apply_stripe_event(text,uuid,uuid,text,text,integer,text,text) from public,anon,authenticated;
+grant execute on function public.pc_photo_apply_stripe_event(text,uuid,uuid,text,text,integer,text,text) to service_role;
 commit;
